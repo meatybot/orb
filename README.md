@@ -175,3 +175,8 @@ removing interfaces (unique addresses, one default route, reachability of every 
 another instance) and the firewall, enforced end to end: a second instance and the host probe a
 real listener while defaults, groups and source-scoped rules change. Each run creates and removes
 its own resources (prefix `pw-`). On this host the 30 tests take about 55 s.
+
+## License
+
+orb is licensed under the GNU Affero General Public License, version 3 or (at your option) any
+later version (`AGPL-3.0-or-later`). See [LICENSE](LICENSE).
