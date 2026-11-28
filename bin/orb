@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# orb launcher: runs the package from this checkout with its virtualenv (falls back to system python3).
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+py="$here/.venv/bin/python"
+[ -x "$py" ] || py=python3
+export PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}"
+exec "$py" -m orb.cli "$@"
