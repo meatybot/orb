@@ -41,7 +41,7 @@ implementation:
 ## Install
 
 ```bash
-cd ~/workspace/orb
+git clone https://github.com/meatybot/orb.git && cd orb
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 (cd ui && npm ci && npm run build)
 ln -sf "$PWD/bin/orb" ~/.local/bin/orb
@@ -106,8 +106,8 @@ that take more than a moment return `202 {"task": {...}}`. Follow such a task wi
 T=$(orb serve --print-token); A="Authorization: Bearer $T"; B=http://127.0.0.1:8740/api/v1
 curl -s -H "$A" $B/instances
 curl -s -H "$A" -H 'Content-Type: application/json' -X POST $B/instances \
-  -d '{"template":"nextcloud-docker-dev-fresh","name":"nc1"}'
-curl -s -H "$A" -H 'Content-Type: application/json' -X POST $B/instances/nc1/exec -d '{"command":"uptime"}'
+  -d '{"template":"<template>","name":"work1"}'
+curl -s -H "$A" -H 'Content-Type: application/json' -X POST $B/instances/work1/exec -d '{"command":"uptime"}'
 ```
 
 Streams use `?token=` because browsers cannot set headers on them:
@@ -180,7 +180,8 @@ network management, the API explorer, GC dry run and host health. It also covers
 removing interfaces (unique addresses, one default route, reachability of every address from
 another instance) and the firewall, enforced end to end: a second instance and the host probe a
 real listener while defaults, groups and source-scoped rules change. Each run creates and removes
-its own resources (prefix `pw-`). On this host the 30 tests take about 55 s.
+its own resources (prefix `pw-`). The 30 tests take about a minute, both locally and in CI
+(`.github/workflows/ci.yml`, on a GitHub-hosted runner with KVM).
 
 ## License
 

@@ -17,7 +17,7 @@ Enforcement
 -----------
 All rules live in one table, `inet orb_fw`, replaced atomically on every change. Instance
 traffic crosses the host twice: guest <-> TAP inside the instance netns <-> veth <-> cni0
-bridge. Measured on this host, the `inet` forward hook catches VM<->VM and VM<->internet
+bridge. Measured with cocoon 0.7.2, the `inet` forward hook catches VM<->VM and VM<->internet
 traffic, the `inet` output hook catches host->VM traffic, and a netdev egress hook inside the
 netns sees nothing (cocoon's tc mirred redirect bypasses it). A per-IP dispatch in forward and
 output therefore covers every path. Established and related connections are always accepted, so
@@ -35,7 +35,7 @@ import secrets
 import threading
 from pathlib import Path
 
-from . import cocoon as c
+from . import cocoon as c, host
 from .cocoon import Conflict, NotFound, OrbError
 
 STATE = Path(os.environ.get("ORB_FW_STATE", Path.home() / ".local/state/orb/firewall.json"))
@@ -47,22 +47,33 @@ ACTIONS = ("accept", "drop", "reject")
 PROTOCOLS = ("any", "tcp", "udp", "icmp")
 _lock = threading.Lock()
 
-BUILTIN_GROUPS = {
-    "allow-ping": {"description": "Answer ICMP echo (ping) from anywhere",
-                   "rules": [{"direction": "in", "action": "accept", "protocol": "icmp", "comment": "ping"}]},
-    "ssh": {"description": "SSH from anywhere",
-            "rules": [{"direction": "in", "action": "accept", "protocol": "tcp", "ports": "22", "comment": "ssh"}]},
-    "web": {"description": "HTTP and HTTPS from anywhere",
-            "rules": [{"direction": "in", "action": "accept", "protocol": "tcp", "ports": "80,443", "comment": "http/https"}]},
-    "host-only": {"description": "Inbound only from the host bridge network (10.88.0.0/16)",
-                  "rules": [{"direction": "in", "action": "accept", "protocol": "any", "remote": "10.88.0.0/16",
-                             "comment": "bridge network"}]},
-    "no-internet": {"description": "Block outbound traffic except DNS and the bridge network",
-                    "rules": [{"direction": "out", "action": "accept", "protocol": "udp", "ports": "53", "comment": "dns"},
-                              {"direction": "out", "action": "accept", "protocol": "any", "remote": "10.88.0.0/16",
-                               "comment": "bridge network"},
-                              {"direction": "out", "action": "drop", "protocol": "any", "comment": "everything else"}]},
-}
+
+def builtin_groups(bridge):
+    """Preset groups seeded on first use; `bridge` is the default CNI network's subnet."""
+    return {
+        "allow-ping": {"description": "Answer ICMP echo (ping) from anywhere",
+                       "rules": [{"direction": "in", "action": "accept", "protocol": "icmp", "comment": "ping"}]},
+        "ssh": {"description": "SSH from anywhere",
+                "rules": [{"direction": "in", "action": "accept", "protocol": "tcp", "ports": "22", "comment": "ssh"}]},
+        "web": {"description": "HTTP and HTTPS from anywhere",
+                "rules": [{"direction": "in", "action": "accept", "protocol": "tcp", "ports": "80,443",
+                           "comment": "http/https"}]},
+        "host-only": {"description": f"Inbound only from the host bridge network ({bridge})",
+                      "rules": [{"direction": "in", "action": "accept", "protocol": "any", "remote": bridge,
+                                 "comment": "bridge network"}]},
+        "no-internet": {"description": "Block outbound traffic except DNS and the bridge network",
+                        "rules": [{"direction": "out", "action": "accept", "protocol": "udp", "ports": "53",
+                                   "comment": "dns"},
+                                  {"direction": "out", "action": "accept", "protocol": "any", "remote": bridge,
+                                   "comment": "bridge network"},
+                                  {"direction": "out", "action": "drop", "protocol": "any", "comment": "everything else"}]},
+    }
+
+
+def _bridge_subnet():
+    """Subnet of the default CNI network (the first conflist, as cocoon picks it)."""
+    nets = host.networks()
+    return (nets[0]["subnet"] if nets else None) or "10.88.0.0/16"
 
 
 # ---- state ------------------------------------------------------------------
@@ -77,7 +88,7 @@ def load():
     except (FileNotFoundError, ValueError):
         data = _empty()
     if not data.get("seeded"):
-        for name, g in BUILTIN_GROUPS.items():
+        for name, g in builtin_groups(_bridge_subnet()).items():
             data.setdefault("groups", {}).setdefault(name, {
                 "description": g["description"], "rules": [_norm_rule(r) for r in g["rules"]], "builtin": True})
         data["seeded"] = True

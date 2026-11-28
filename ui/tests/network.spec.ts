@@ -158,8 +158,8 @@ test("an instance rule scoped to a source address wins over the group", async ({
   await applyFirewall(page);
 
   expect(await probe(orb, ip, 8080)).toBe("blocked");
-  // The host (10.88.0.1, where this test runs) is a different source, so the group's allow still
-  // applies to it.
+  // The host (the bridge gateway, where this test runs) is a different source, so the group's allow
+  // still applies to it.
   expect(await hostProbe(ip, 8080)).toBe("ok");
 });
 

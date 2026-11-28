@@ -3,13 +3,14 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Install: cp contrib/orb.service ~/.config/systemd/user/ && systemctl --user enable --now orb
+# Expects the launcher linked at ~/.local/bin/orb (see README, Install); adjust ExecStart otherwise.
 # The user needs passwordless sudo for cocoon. Listens on localhost; put a TLS proxy in front for remote access.
 [Unit]
 Description=orb API server and admin UI
 After=network-online.target
 
 [Service]
-ExecStart=%h/workspace/orb/bin/orb serve --host 127.0.0.1 --port 8740
+ExecStart=%h/.local/bin/orb serve --host 127.0.0.1 --port 8740
 Restart=on-failure
 RestartSec=3
 
