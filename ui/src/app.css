@@ -1,3 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2026 meatybot <321950518+meatybot@users.noreply.github.com>
+ *
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
 /* orb admin UI, single stylesheet. Light/dark via prefers-color-scheme, overridable with [data-theme].
 
    Palette: Flexoki by Steph Ango (https://stephango.com/flexoki, MIT), warm paper and ink.

@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 meatybot <321950518+meatybot@users.noreply.github.com>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 import { expect, Orb, PREFIX, test } from "./fixtures";
 
 // One real microVM drives the whole lifecycle; tests run serially and share it.

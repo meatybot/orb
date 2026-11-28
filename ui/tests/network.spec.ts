@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 meatybot <321950518+meatybot@users.noreply.github.com>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 import { expect, Orb, PREFIX, test } from "./fixtures";
 import type { Page } from "@playwright/test";
 import { connect as tcpConnect } from "node:net";

@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 meatybot <321950518+meatybot@users.noreply.github.com>
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 """Host-level administration: images, snapshots, volumes, shares, networks, PCI devices, GC, host info.
 
 Volumes are raw disk files under VOLUME_DIR/disks, attached with `cocoon vm disk attach`.

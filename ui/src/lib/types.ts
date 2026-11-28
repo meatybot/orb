@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 meatybot <321950518+meatybot@users.noreply.github.com>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 // Shapes returned by the orb API (see orb/server.py). The server is the only producer.
 
 export interface Task {

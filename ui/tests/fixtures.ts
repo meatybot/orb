@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 meatybot <321950518+meatybot@users.noreply.github.com>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 import { test as base, expect, type APIRequestContext, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";

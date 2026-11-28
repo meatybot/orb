@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 meatybot <321950518+meatybot@users.noreply.github.com>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 // Connection to an orb endpoint (host:port + token) and a typed fetch wrapper.
 import type { HostInfo, Task } from "./types";
 

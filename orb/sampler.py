@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 meatybot <321950518+meatybot@users.noreply.github.com>
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 """Root-side metrics sampler. Run as `sudo python3 -m orb.sampler INTERVAL`.
 
 Prints one JSON object per interval on stdout:

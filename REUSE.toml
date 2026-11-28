@@ -1,0 +1,7 @@
+version = 1
+
+# JSON has no comment syntax, so these files are licensed here.
+[[annotations]]
+path = ["ui/package.json", "ui/package-lock.json", "ui/tsconfig.json"]
+SPDX-FileCopyrightText = "2026 meatybot <321950518+meatybot@users.noreply.github.com>"
+SPDX-License-Identifier = "AGPL-3.0-or-later"

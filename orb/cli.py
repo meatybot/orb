@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 meatybot <321950518+meatybot@users.noreply.github.com>
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 """orb command-line interface. Mutating commands print JSON on stdout; errors go to stderr, exit 1."""
 
 import argparse

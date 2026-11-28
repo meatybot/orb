@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 meatybot <321950518+meatybot@users.noreply.github.com>
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 """Thin wrapper around the `cocoon` CLI. Every privileged call goes through `sudo -n`."""
 
 import json

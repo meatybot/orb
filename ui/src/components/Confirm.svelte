@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 meatybot <321950518+meatybot@users.noreply.github.com>
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
 <script lang="ts" module>
   // Imperative confirm: `if (await confirm({title, body, danger: true})) ...`
   interface Request { title: string; body: string; action?: string; danger?: boolean; typed?: string }

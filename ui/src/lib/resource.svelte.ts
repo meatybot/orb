@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 meatybot <321950518+meatybot@users.noreply.github.com>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 // A fetched resource that reloads on inventory events (and optionally on an interval).
 import { live } from "./live.svelte";
 

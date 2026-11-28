@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 meatybot <321950518+meatybot@users.noreply.github.com>
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
 <script lang="ts">
   import { api, enc, get } from "../lib/api";
   import { attempt } from "../lib/live.svelte";

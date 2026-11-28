@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 meatybot <321950518+meatybot@users.noreply.github.com>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 // Live state shared by every view: server events (SSE), tasks, metrics, toasts, inventory ticks.
 import { api, apiUrl, get, post, type Accepted } from "./api";
 import type { HostPoint, MetricsHistory, ServerEvent, Task, VmPoint } from "./types";

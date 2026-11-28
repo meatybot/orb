@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 meatybot <321950518+meatybot@users.noreply.github.com>
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 """Session and template semantics on top of cocoon.
 
 Templates are cocoon snapshots named tpl/<name>. Sessions are cocoon VMs.

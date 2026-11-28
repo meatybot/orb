@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 meatybot <321950518+meatybot@users.noreply.github.com>
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
 # orb
 
 orb turns [cocoon](https://cocoonstack.github.io/cocoon/) microVMs into disposable work sessions.
@@ -180,3 +186,7 @@ its own resources (prefix `pw-`). On this host the 30 tests take about 55 s.
 
 orb is licensed under the GNU Affero General Public License, version 3 or (at your option) any
 later version (`AGPL-3.0-or-later`). See [LICENSE](LICENSE).
+
+The repository follows the [REUSE](https://reuse.software/) specification: every file carries an
+SPDX header, or is covered by `REUSE.toml` when its format has no comments. Check with
+`reuse lint`.

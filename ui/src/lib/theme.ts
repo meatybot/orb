@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 meatybot <321950518+meatybot@users.noreply.github.com>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 // Theme selection: "system" follows prefers-color-scheme live; the resolved value goes on
 // <html data-theme>, which app.css keys the dark palette on.
 import type { ITheme } from "@xterm/xterm";

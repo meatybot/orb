@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 meatybot <321950518+meatybot@users.noreply.github.com>
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 # Install: cp contrib/orb.service ~/.config/systemd/user/ && systemctl --user enable --now orb
 # The user needs passwordless sudo for cocoon. Listens on localhost; put a TLS proxy in front for remote access.
 [Unit]

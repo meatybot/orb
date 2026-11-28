@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 meatybot <321950518+meatybot@users.noreply.github.com>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 import { defineConfig } from "@playwright/test";
 
 // Runs against a live `orb serve` (real cocoon VMs). ORB_URL defaults to the local server;

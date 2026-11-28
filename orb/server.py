@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 meatybot <321950518+meatybot@users.noreply.github.com>
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 """orb API server: REST + SSE + WebSocket over aiohttp, serving the admin UI.
 
 Run: `python -m orb.server --host 127.0.0.1 --port 8740`. Clients authenticate with
