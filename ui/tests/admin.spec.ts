@@ -69,13 +69,16 @@ test("invalid input surfaces the server's error and changes nothing", async ({ c
   expect(nets.map((n) => n.name)).not.toContain("bad");
 });
 
-test("the API explorer calls endpoints and reports status codes", async ({ connected: page }) => {
+test("the API explorer calls endpoints and reports status codes", async ({ connected: page, orb }) => {
+  // Whatever templates this host has, the explorer must show the same list the API returns.
+  const templates = await orb.get<{ name: string }[]>("/templates");
   await page.goto("/#/api");
   await page.getByTestId("api-search").fill("/templates");
   await page.locator('[data-endpoint="GET /api/v1/templates"]').click();
   await page.getByTestId("api-send").click();
   await expect(page.getByTestId("api-status")).toHaveText("200");
-  await expect(page.getByTestId("api-result")).toContainText("nextcloud-docker-dev-fresh");
+  for (const t of templates) await expect(page.getByTestId("api-result")).toContainText(t.name);
+  if (!templates.length) await expect(page.getByTestId("api-result")).toContainText("[]");
 
   await page.getByTestId("api-search").fill("instances/{name}");
   await page.locator('[data-endpoint="GET /api/v1/instances/{name}"]').click();

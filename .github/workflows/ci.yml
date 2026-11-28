@@ -1,0 +1,131 @@
+# SPDX-FileCopyrightText: 2026 meatybot <321950518+meatybot@users.noreply.github.com>
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  COCOON_VERSION: "0.7.2"
+  NODE_VERSION: "22"
+  PYTHON_VERSION: "3.13"
+
+jobs:
+  checks:
+    name: Lint, type-check, build
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: fsfe/reuse-action@v6
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -r requirements.txt pyflakes
+      - run: pyflakes orb/
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - run: npm ci
+        working-directory: ui
+      - run: npm run check
+        working-directory: ui
+      - run: npm run build
+        working-directory: ui
+
+  e2e:
+    name: Playwright against real microVMs
+    needs: checks
+    # GitHub's standard Linux runners expose /dev/kvm, so cocoon boots real Cloud Hypervisor VMs.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Enable KVM for the runner user
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -w /dev/kvm
+
+      - name: Install host packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            qemu-utils erofs-utils e2fsprogs nftables virtiofsd jq
+          mkfs.erofs --version
+
+      - name: Install cocoon ${{ env.COCOON_VERSION }}
+        run: |
+          base=https://github.com/cocoonstack/cocoon
+          curl -fsSL -o cocoon.tar.gz \
+            "$base/releases/download/v$COCOON_VERSION/cocoon_${COCOON_VERSION}_Linux_x86_64.tar.gz"
+          tar -xzf cocoon.tar.gz cocoon
+          sudo install -m 0755 cocoon /usr/local/bin/
+          curl -fsSL -o cocoon-check \
+            "https://raw.githubusercontent.com/cocoonstack/cocoon/refs/tags/v$COCOON_VERSION/doctor/check.sh"
+          sudo install -m 0755 cocoon-check /usr/local/bin/
+          rm -f cocoon cocoon.tar.gz cocoon-check
+
+      - name: Prepare the host (hypervisor, firmware, CNI, sysctls, forwarding rules)
+        # --upgrade exits non-zero while it is still fixing; the second run must pass cleanly.
+        run: |
+          sudo cocoon-check --upgrade || true
+          sudo cocoon-check
+
+      - name: Pull the guest image
+        run: sudo cocoon image pull ghcr.io/cocoonstack/cocoon/ubuntu:24.04
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: python -m venv .venv && .venv/bin/pip install -r requirements.txt
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - name: Build the UI and install Playwright
+        working-directory: ui
+        run: |
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+
+      - name: Start orb serve
+        run: |
+          nohup bin/orb serve --port 8740 > orb-serve.log 2>&1 &
+          for i in $(seq 60); do curl -fs http://127.0.0.1:8740/ >/dev/null && break; sleep 1; done
+          curl -fs http://127.0.0.1:8740/ >/dev/null
+
+      - name: Run Playwright
+        working-directory: ui
+        run: npx playwright test --reporter=list,html
+
+      - name: Upload report and server log
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            ui/playwright-report/
+            ui/test-results/
+            orb-serve.log
+          retention-days: 7
