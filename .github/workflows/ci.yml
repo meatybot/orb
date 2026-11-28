@@ -62,7 +62,10 @@ jobs:
             | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-          test -w /dev/kvm
+          sudo udevadm settle
+          ls -l /dev/kvm
+          grep -cE 'vmx|svm' /proc/cpuinfo
+          sudo test -w /dev/kvm
 
       - name: Install host packages
         run: |
